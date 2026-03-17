@@ -231,7 +231,21 @@ window-rule {
  window-rule {
     match app-id="com.mitchellh.ghostty"
     open-floating true
-    default-floating-position x=0 y=0 relative-to="top-left"
+    default-floating-position x=0 y=0 relative-to="top"
+    default-window-height { proportion 0.4; }
+    default-column-width { proportion 0.3; }
+    open-on-workspace "left"
+    // baba-is-float true
+    focus-ring {
+        off
+    }
+    opacity 0.8
+    shadow {
+        on
+        softness 10
+        spread 3
+    }
+    geometry-corner-radius 3
  }
 debug {
     honor-xdg-activation-with-invalid-serial
