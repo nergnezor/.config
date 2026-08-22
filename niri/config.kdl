@@ -1,3 +1,7 @@
+// This config is in the KDL format: https://kdl.dev
+// "/-" comments out the following node.
+// Check the wiki for a full description of the configuration:
+// https://github.com/YaLTeR/niri/wiki/Configuration:-Introduction
 config-notification {
     disable-failed
 }
@@ -8,21 +12,63 @@ gestures {
     }
 }
 
+// Input device configuration.
+// Find the full list of options on the wiki:
 // https://github.com/YaLTeR/niri/wiki/Configuration:-Input
 input {
     keyboard {
         xkb {
-                layout "us"
-                variant "altgr-intl"
+            // You can set rules, model, layout, variant and options.
+            // For more information, see xkeyboard-config(7).
+
+            // For example:
+            // layout "us,ru"
+            // options "grp:win_space_toggle,compose:ralt,ctrl:nocaps"
+
+            // If this section is empty, niri will fetch xkb settings
+            // from org.freedesktop.locale1. You can control these using
+            // localectl set-x11-keymap.
         }
+
+        // Enable numlock on startup, omitting this setting disables it.
+        numlock
     }
+
+    // Next sections include libinput settings.
+    // Omitting settings disables them, or leaves them at their default values.
+    // All commented-out settings here are examples, not defaults.
     touchpad {
+        // off
         tap
+        // dwt
+        // dwtp
+        // drag false
+        // drag-lock
         natural-scroll
+        // accel-speed 0.2
+        // accel-profile "flat"
+        // scroll-method "two-finger"
+        // disabled-on-external-mouse
     }
+
     mouse {
+        // off
+        // natural-scroll
+        // accel-speed 0.2
+        // accel-profile "flat"
+        // scroll-method "no-scroll"
     }
-    trackpoint {    }
+
+    trackpoint {
+        // off
+        // natural-scroll
+        // accel-speed 0.2
+        // accel-profile "flat"
+        // scroll-method "on-button-down"
+        // scroll-button 273
+        // scroll-button-lock
+        // middle-emulation
+    }
 
     // Uncomment this to make the mouse warp to the center of newly focused windows.
     // warp-mouse-to-focus
@@ -31,7 +77,19 @@ input {
     // Setting max-scroll-amount="0%" makes it work only on windows already fully on screen.
     // focus-follows-mouse max-scroll-amount="0%"
 }
-
+// You can configure outputs by their name, which you can find
+// by running `niri msg outputs` while inside a niri instance.
+// The built-in laptop monitor is usually called "eDP-1".
+// Find more information on the wiki:
+// https://github.com/YaLTeR/niri/wiki/Configuration:-Outputs
+// Remember to uncomment the node by removing "/-"!
+/-output "eDP-2" {
+    mode "2560x1600@239.998993"
+    position x=2560 y=0
+    variable-refresh-rate
+}
+// Settings that influence how windows are positioned and sized.
+// Find more information on the wiki:
 // https://github.com/YaLTeR/niri/wiki/Configuration:-Layout
 layout {
     // Set gaps around windows in logical pixels.
@@ -166,14 +224,18 @@ window-rule {
     open-floating false
 }
 window-rule {
+    match app-id=r#"^org\.gnome\.Calculator$"#
     match app-id=r#"^gnome-calculator$"#
     match app-id=r#"^galculator$"#
     match app-id=r#"^blueman-manager$"#
     match app-id=r#"^org\.gnome\.Nautilus$"#
-    match app-id=r#"^steam$"#
-    // match app-id=r#"^spotify$"#
     match app-id=r#"^xdg-desktop-portal$"#
     open-floating true
+}
+window-rule {
+    match app-id=r#"^steam$"# title=r#"^notificationtoasts_\d+_desktop$"#
+    default-floating-position x=10 y=10 relative-to="bottom-right"
+    open-focused false
 }
 window-rule {
     match app-id=r#"^org\.wezfurlong\.wezterm$"#
@@ -188,67 +250,16 @@ window-rule {
     match app-id="zoom"
     open-floating true
 }
-// Open dms windows as floating by default
+// Open Noctalia windows as floating by default
 window-rule {
     match app-id=r#"org.quickshell$"#
+    match app-id=r#"com.danklinux.noctalia$"#
     open-floating true
 }
-workspace "left" {
-    open-on-output "DP-2"
-}
-workspace "right" {
-    open-on-output "DP-1"
-}
-workspace "spotify" {
-    open-on-output "DP-1"
-}
-workspace "steam" {
-    open-on-output "DP-2"
-}
- window-rule {
-    match app-id="^spotify$"
-    // tiled-state true
-    open-focused false
-    max-height 400
-    open-on-workspace "spotify"
-    default-floating-position x=0 y=0 relative-to="bottom-left"
- }
-window-rule {
-    match app-id="^steam$" at-startup=true
-    open-on-workspace "steam"
-    // open-fullscreen true
-    // open-focused false
-    // open-floating true
-    // default-floating-position x=0 y=600 relative-to="bottom-left"
- }
- window-rule {
-    match app-id="^code$" at-startup=true
-    open-focused true
-    // open-on-output "DP-2"
-    open-on-workspace "left"
-    // default-floating-position x=0 y=0 relative-to="bottom-left"
- }
- window-rule {
-    match app-id="com.mitchellh.ghostty"
-    open-floating true
-    default-floating-position x=0 y=0 relative-to="top"
-    default-window-height { proportion 0.4; }
-    default-column-width { proportion 0.3; }
-    open-on-workspace "left"
-    // baba-is-float true
-    focus-ring {
-        off
-    }
-    opacity 0.8
-    shadow {
-        on
-        softness 10
-        spread 3
-    }
-    geometry-corner-radius 3
- }
 debug {
     honor-xdg-activation-with-invalid-serial
+    // NVIDIA + fullscreen Proton/DX12: avoids black screen with audio.
+    disable-direct-scanout
 }
 
 // Override to disable super+tab
@@ -261,13 +272,48 @@ recent-windows {
     }
 }
 
-// Include dms files
-include "dms/colors.kdl"
-include "dms/layout.kdl"
-include "dms/alttab.kdl"
-include "dms/binds.kdl"
-include "dms/outputs.kdl"
-include "dms/cursor.kdl"
+cursor {
+    hide-when-typing
+}
 
-include "autostart.kdl"
+// Proton/DX12 games: keep on main monitor, avoid direct scanout black screen.
+window-rule {
+    match app-id=r#"sinking_star.exe"#
+    open-on-output "DP-2"
+    open-floating true
+    open-maximized true
+}
+window-rule {
+    match title=r#"Order of the Sinking Star"#
+    open-on-output "DP-2"
+    open-floating true
+    open-maximized true
+}
 
+// Steam/Proton games via gamescope (optional launch option).
+window-rule {
+    match app-id=r#"^gamescope"#
+    open-on-output "DP-2"
+    open-floating true
+    open-maximized true
+}
+
+// Default: open all windows on the main display (DP-2) unless overridden below.
+window-rule {
+    open-on-output "DP-2"
+}
+
+// Vivaldi always opens on DP-1 (portrait). Width/height on that
+// monitor are handled dynamically by scripts/vertical-monitor-stack.sh.
+window-rule {
+    match app-id=r#"^vivaldi-stable$"#
+    open-on-output "DP-1"
+}
+
+// Include Noctalia files
+include "noctalia/colors.kdl"
+include "noctalia/layout.kdl"
+include "noctalia/alttab.kdl"
+include "noctalia/binds.kdl"
+include "noctalia/outputs.kdl"
+include "noctalia/cursor.kdl"

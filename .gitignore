@@ -1,0 +1,9 @@
+*
+*/*
+*.*
+!niri/
+!niri/config.kdl
+!niri/autostart.kdl
+!niri/scripts/
+!niri/scripts/vertical-monitor-stack.sh
+!niri/scripts/dropdown-term.sh
